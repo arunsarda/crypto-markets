@@ -162,6 +162,11 @@ input[type=search]{font:16px Inter,sans-serif;padding:9px 12px;border:1px solid 
 .dh h2{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
 .method{font-size:13.5px;color:var(--mute);max-width:80ch}.method li{margin-bottom:6px}
 .mleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px}
+.mlast{display:none}
+.mlast.on{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;margin-top:8px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.mlast span{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
+.mlast i{flex:none;width:8px;height:8px;border-radius:50%}
+.mlast b{font-weight:600;margin-left:auto}
 .mleg span{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
 .mleg i,.mc .sw{display:inline-block;width:10px;height:3px;border-radius:2px}
 .mgrid{--cw:30em;--ch:clamp(220px,30vh,400px);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--cw),100%),1fr));gap:14px}
@@ -335,7 +340,8 @@ nav.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 ca
   .madd input{flex:1;width:auto;min-width:0}
   .mv{margin-left:0}
   .mact{justify-content:space-between}
-  #mfig{height:300px}
+  #mfig{height:380px;margin:0 -10px}
+  .mleg{font-size:12px}
   .mleg{font-size:12.5px;gap:4px 12px}
   .tr2{padding:12px 4px}
   .kv b{font-size:19px}
@@ -417,6 +423,7 @@ nav.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 ca
   <div class="panel">
     <div class="ph"><div><h2 id="mH">Moving together</h2><p class="q" id="mQ">Each token's change since the start of the period, on one scale.</p></div></div>
     <div class="fig" id="mfig"><svg id="msvg"></svg><div class="tip" id="mtip"></div></div>
+    <div class="mlast" id="mlast"></div>
     <div class="mleg" id="mleg"></div>
   </div>
   <div class="panel">
@@ -1547,7 +1554,7 @@ function markets() {
   if (MK.ok == null && !MK.loading) { mkLoad(); }
   if (MK.ok === false) {
     $('mH').textContent = 'Couldn’t reach the exchanges'; $('mQ').textContent = 'This browser couldn’t reach Coinbase or Binance just now. Reload to try again.';
-    $('msvg').innerHTML = ''; $('mfig').style.display = 'none'; $('mleg').innerHTML = ''; $('mgrid').innerHTML = ''; $('mDots').innerHTML = ''; carousel($('mgrid'), $('mDots')); return;
+    $('msvg').innerHTML = ''; $('mfig').style.display = 'none'; $('mleg').innerHTML = ''; $('mlast').innerHTML = ''; $('mgrid').innerHTML = ''; $('mDots').innerHTML = ''; carousel($('mgrid'), $('mDots')); return;
   }
   rngUI();
   const { times, out, step } = mkSeries(), syms = MK.list.filter(x => out[x]), color = {}; MK.list.forEach(x => color[x] = colorOf(x));
@@ -1567,8 +1574,9 @@ function markets() {
   // overlay chart: % change from the start, on a log scale so a doubling and a halving look the same size
   const fig = $('mfig'), svg = $('msvg'), tip = $('mtip');
   observe(fig, () => {
-    const W = fig.clientWidth, H = fig.clientHeight, m = { l: 52, r: W < 520 ? 92 : 124, t: 12, b: 24 };
-    if (!shown.length || W < 200 || H < 80 || times.length < 2) { svg.innerHTML = ''; return; }
+    const W = fig.clientWidth, H = fig.clientHeight, PH = W < 520, m = { l: PH ? 38 : 52, r: PH ? 8 : 124, t: 12, b: 24 }; // phones: token labels go in a grid under the chart
+    const yl = PH ? 4 : 8, yfs = PH ? 'font-size:10.5px;' : '';
+    if (!shown.length || W < 200 || H < 80 || times.length < 2) { svg.innerHTML = ''; $('mlast').innerHTML = ''; return; }
     const ser = shown.map(x => out[x].px.map(p => p == null ? null : p / out[x].first - 1)), all = ser.flat().filter(v => v != null);
     const L = v => Math.log(1 + Math.max(-0.995, v));
     let lo = Math.min(L(Math.min(0, ...all)), L(-0.05)), hi = Math.max(L(Math.max(0, ...all)), L(0.05)); const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
@@ -1577,8 +1585,8 @@ function markets() {
     let s2 = '';
     if (y(0.05) > m.t) s2 += `<rect x="${m.l}" y="${m.t}" width="${W - m.r - m.l}" height="${Math.max(0, y(0.05) - m.t)}" fill="var(--gain)" opacity=".045"/>`;
     if (y(-0.05) < H - m.b) s2 += `<rect x="${m.l}" y="${y(-0.05)}" width="${W - m.r - m.l}" height="${Math.max(0, H - m.b - y(-0.05))}" fill="var(--loss)" opacity=".045"/>`;
-    const ly = [y(0)]; LV.slice().sort((a, b) => Math.abs(b) - Math.abs(a) || b - a).forEach(v => { const big = Math.abs(v) >= 0.1, c = v > 0 ? 'var(--gain)' : 'var(--loss)', yy = y(v), room = ly.every(q => Math.abs(q - yy) >= 14); if (room) ly.push(yy); s2 += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-opacity="${big ? .55 : .35}" stroke-width="${big ? 1.2 : 1}" stroke-dasharray="${Math.abs(v) >= 0.2 ? '6 3' : '3 4'}"/>` + (room ? `<text x="${m.l - 8}" y="${yy + 4}" text-anchor="end" style="fill:${c};font-weight:600">${esc(pct(v))}</text>` : ''); });
-    s2 += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1.2"/><text x="${m.l - 8}" y="${y(0) + 4}" text-anchor="end" style="fill:var(--ink);font-weight:600">0%</text>`;
+    const ly = [y(0)]; LV.slice().sort((a, b) => Math.abs(b) - Math.abs(a) || b - a).forEach(v => { const big = Math.abs(v) >= 0.1, c = v > 0 ? 'var(--gain)' : 'var(--loss)', yy = y(v), room = ly.every(q => Math.abs(q - yy) >= 14); if (room) ly.push(yy); s2 += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-opacity="${big ? .55 : .35}" stroke-width="${big ? 1.2 : 1}" stroke-dasharray="${Math.abs(v) >= 0.2 ? '6 3' : '3 4'}"/>` + (room ? `<text x="${m.l - yl}" y="${yy + 4}" text-anchor="end" style="${yfs}fill:${c};font-weight:600">${esc(pct(v))}</text>` : ''); });
+    s2 += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1.2"/><text x="${m.l - yl}" y="${y(0) + 4}" text-anchor="end" style="${yfs}fill:var(--ink);font-weight:600">0%</text>`;
     const n = W < 440 ? 2 : W < 620 ? 3 : 5; for (let k = 0; k <= n; k++) { const i = Math.round((times.length - 1) * k / n); s2 += `<text x="${x(i)}" y="${H - 6}" text-anchor="${k === 0 ? 'start' : k === n ? 'end' : 'middle'}">${esc(tfmt(times[i], span))}</text>`; }
     ser.forEach((v, k) => { const sym2 = shown[k]; let d2 = '', pen = false; v.forEach((p, i) => { if (p == null) { pen = false; return; } d2 += (pen ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(p).toFixed(1); pen = true; });
       s2 += `<path d="${d2}" fill="none" stroke="${color[sym2]}" stroke-width="${sym2 === 'BTC' ? 2.4 : 1.7}" stroke-linejoin="round" opacity=".95"/><circle cx="${x(v.length - 1)}" cy="${y(v[v.length - 1])}" r="3" fill="${color[sym2]}"/>`; });
@@ -1587,7 +1595,9 @@ function markets() {
     const labs = shown.map((sym2, k) => { const v = ser[k][ser[k].length - 1]; return { sym: sym2, v, y0: y(v), y: y(v) }; }).sort((a, b) => a.y0 - b.y0);
     for (let it = 0; it < 3; it++) { for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < gap) labs[i].y = labs[i - 1].y + gap; const over = labs.length ? labs[labs.length - 1].y - bot : 0; if (over > 0) for (let i = labs.length - 1; i >= 0; i--) { labs[i].y -= over; if (i < labs.length - 1 && labs[i + 1].y - labs[i].y < gap) labs[i].y = labs[i + 1].y - gap; } if (labs.length && labs[0].y < top) { const d2 = top - labs[0].y; labs.forEach(l => l.y += d2); } }
     const xe = x(times.length - 1), xl = xe + 14;
-    labs.forEach(l => { const c = color[l.sym]; s2 += `<path d="M${xe + 4},${l.y0.toFixed(1)}L${xe + 9},${l.y0.toFixed(1)}L${xl - 2},${l.y.toFixed(1)}" fill="none" stroke="${c}" stroke-width="1" opacity=".7"/><text x="${xl}" y="${(l.y + 4).toFixed(1)}" style="fill:${c};font-weight:600">${esc(l.sym)} <tspan style="fill:${l.v >= 0 ? 'var(--gain)' : 'var(--loss)'}">${esc(pct(l.v))}</tspan></text>`; });
+    const ml = $('mlast'); ml.classList.toggle('on', PH);
+    ml.innerHTML = PH ? labs.slice().sort((a, b) => b.v - a.v).map(l => `<span><i style="background:${color[l.sym]}"></i>${esc(l.sym)}<b class="${l.v >= 0 ? 'up' : 'dn'}">${esc(pct(l.v))}</b></span>`).join('') : '';
+    if (!PH) labs.forEach(l => { const c = color[l.sym]; s2 += `<path d="M${xe + 4},${l.y0.toFixed(1)}L${xe + 9},${l.y0.toFixed(1)}L${xl - 2},${l.y.toFixed(1)}" fill="none" stroke="${c}" stroke-width="1" opacity=".7"/><text x="${xl}" y="${(l.y + 4).toFixed(1)}" style="fill:${c};font-weight:600">${esc(l.sym)} <tspan style="fill:${l.v >= 0 ? 'var(--gain)' : 'var(--loss)'}">${esc(pct(l.v))}</tspan></text>`; });
     s2 += `<rect class="zsel" y="${m.t}" height="${H - m.t - m.b}" fill="var(--ink)" opacity=".08" style="display:none"/><line class="cur" y1="${m.t}" y2="${H - m.b}" stroke="var(--mute)" stroke-dasharray="2 3" style="display:none"/>`;
     svg.innerHTML = s2;
     const cx = ev => Math.max(m.l, Math.min(W - m.r, ev.clientX - fig.getBoundingClientRect().left)), idx = px => Math.max(0, Math.min(times.length - 1, Math.round((px - m.l) / (W - m.l - m.r) * (times.length - 1))));
