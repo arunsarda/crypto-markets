@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f0f10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Markets">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="format-detection" content="telephone=no">
 <title>Crypto Markets</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -147,6 +147,7 @@ input[type=search]{font:16px Inter,sans-serif;padding:9px 12px;border:1px solid 
 .drw .cbig{height:clamp(260px,34vh,460px)}
 .drw .panel{padding:16px 18px}
 .ohlc{font-size:12px;color:var(--mute);margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.ohlc>span+span::before{content:" · "}
 .cbox{margin:4px 0 6px;height:var(--ch)}
 .cbox,.drw .cbig{position:relative;touch-action:pan-y}
 .cbox svg,.cbig svg{display:block}
@@ -374,13 +375,47 @@ nav.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 ca
 @media(max-width:700px){.mgrid.hscroll{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 <script>if(location.hash!=="#markets")history.replaceState(null,"","#markets");addEventListener("hashchange",()=>{if(location.hash!=="#markets")location.replace("#markets")});</script>
+
+<script>(function(){var t;try{t=localStorage.getItem('cm-theme')}catch(e){}document.documentElement.dataset.theme=t==='light'?'light':'dark'})();</script>
+<style>
+:root[data-theme=dark]{--bg:#0b1220;--panel:#111a2b;--ink:#e8eef8;--mute:#8b9ab3;--line:#22304a;--soft:#1a2538;--fill:#e8eef8;--barbg:rgba(11,18,32,.94);--gain:#2fd18b;--loss:#ff5d6c;--gainT:rgba(47,209,139,.15);--lossT:rgba(255,93,108,.15);--gainG:rgba(47,209,139,.6)}
+#thm{min-height:32px;min-width:36px;padding:0 10px;font-size:15px}
+.mc{border:1px solid var(--line)}
+@media(max-width:700px){
+  .wrap{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  main{padding-top:10px}
+  .barin{min-height:46px}
+  #t-markets .stack{gap:12px}
+  #t-markets .panel{padding:14px 12px;border-radius:14px}
+  #t-markets .panel:has(#mgrid){background:transparent;padding:0}
+  #t-markets h2{font-size:15px}
+  #mQ{font-size:12px}
+  #mwQ,#msz,.mc .grip{display:none!important}
+  .mstick{padding-top:4px;margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}
+  .mstick .mctl{margin-bottom:4px}
+  .mstick .seg{padding:2px}
+  .mstick .seg button{min-height:30px;font-size:12.5px;padding:0 9px}
+  .mstick .mlab{font-size:11px}
+  .mgrid,.mgrid.sz-s,.mgrid.sz-l{--ch:300px}
+  .mc{background:var(--panel);border-radius:14px;padding:12px 12px 10px}
+  .mc .top b{font-size:18px}
+  .mc .px{font-size:22px}
+  .ohlc{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;margin:8px 0 2px}
+  .ohlc>span+span::before{content:none}
+  .mact{gap:6px;flex-wrap:nowrap;align-items:center;justify-content:flex-start;margin-top:6px}
+  .mact .chip{min-height:30px;font-size:12px;padding:0 9px}
+  .mv{margin-left:auto}
+  .mv .chip{min-width:30px;padding:0 6px}
+  .mv .chip:first-child{display:none}
+}
+</style>
 </head>
 <body>
 <div class="bar"><div class="wrap barin">
   <span class="brand">Crypto Markets</span>
   <nav id="nav" aria-label="Sections"><a href="#overview">Overview</a><a href="#markets">Markets</a><a href="#performance">Performance</a><a href="#tokens">Tokens</a><a href="#trades">Trades</a><a href="#giving">Giving</a><a href="#activity">Activity</a></nav>
   <div class="tools"><span class="live"><i class="dot" id="ldot"></i><span id="lstat">Snapshot</span></span>
-  <div class="seg" role="group" aria-label="Currency"><button id="cS" aria-pressed="true">S$</button><button id="cU" aria-pressed="false">US$</button></div></div>
+  <button class="chip" id="thm" type="button" aria-label="Switch between dark and light">☀</button><div class="seg" role="group" aria-label="Currency"><button id="cS" aria-pressed="true">S$</button><button id="cU" aria-pressed="false">US$</button></div></div>
 </div></div>
 
 <main class="wrap">
@@ -1386,12 +1421,12 @@ function openToken(a) {
 
 
 // ---------- MARKETS: live watchlist, several timeframes, moving in parallel ----------
-const PAL = ['#111111', '#2563eb', '#d97706', '#059669', '#db2777', '#7c3aed', '#0891b2', '#65a30d', '#dc2626', '#64748b', '#ca8a04', '#0f766e'];
+const PAL = ['var(--ink)', '#2563eb', '#d97706', '#059669', '#db2777', '#7c3aed', '#0891b2', '#65a30d', '#dc2626', '#64748b', '#ca8a04', '#0f766e'];
 const FINE = window.matchMedia('(pointer:fine)').matches; // mouse: cards can be dragged; touch: use the arrows
 const MK = { col: {}, dragging: null, sz: 'm', tf: 300, g: 300, rng: { k: '1D' }, iv: 0, zstack: [], gen: 0, prog: '', zs: null, cusOpen: false, list: ['BTC', 'ZEC', 'NEAR', 'VVV', 'ENA', 'HYPE', 'SOL', 'UNI'], hidden: new Set(), data: {}, src: {}, loading: false, ok: null, subbed: new Set(), drawT: 0 };
 try { const sv = JSON.parse(localStorage.getItem('cpd-mk') || 'null'); if (sv && Array.isArray(sv.list) && sv.list.length) { MK.list = sv.list; if (sv.rng && sv.rng.k) MK.rng = sv.rng; MK.iv = +sv.iv || 0; MK.hidden = new Set(sv.hidden || []); MK.sz = sv.sz || 'm'; MK.col = sv.col || {}; } } catch (e) { }
 function mkSave() { try { localStorage.setItem('cpd-mk', JSON.stringify({ list: MK.list, rng: MK.rng, iv: MK.iv, hidden: [...MK.hidden], sz: MK.sz, col: MK.col })); } catch (e) { } }
-function colorOf(x) { if (!MK.col[x]) { const used = new Set(MK.list.filter(z => z !== x).map(z => MK.col[z]).filter(Boolean)); MK.col[x] = PAL.find(c => !used.has(c)) || PAL[Object.keys(MK.col).length % PAL.length]; } return MK.col[x]; }
+function colorOf(x) { if (MK.col[x] === '#111111') MK.col[x] = 'var(--ink)'; if (!MK.col[x]) { const used = new Set(MK.list.filter(z => z !== x).map(z => MK.col[z]).filter(Boolean)); MK.col[x] = PAL.find(c => !used.has(c)) || PAL[Object.keys(MK.col).length % PAL.length]; } return MK.col[x]; }
 function mkMove(sym, to) { const i = MK.list.indexOf(sym); if (i < 0) return; to = Math.max(0, Math.min(MK.list.length - 1, to)); if (to === i) return; MK.list.splice(i, 1); MK.list.splice(to, 0, sym); mkSave(); markets(); const el = document.querySelector(`.mc[data-s="${sym}"] [data-mv]`); if (el) el.focus(); }
 function mkSize() { $('mgrid').classList.remove('sz-s', 'sz-l'); if (MK.sz !== 'm') $('mgrid').classList.add('sz-' + MK.sz); seg('msz', 'z', MK.sz); }
 const BIN = { 60: '1m', 300: '5m', 900: '15m', 3600: '1h', 21600: '6h', 86400: '1d' };
@@ -1629,7 +1664,7 @@ function markets() {
     return `<div class="mc${MK.hidden.has(x) ? ' off' : ''}" data-s="${esc(x)}" draggable="${FINE}">
       <div class="top"><b><span class="grip" title="Drag to move" aria-hidden="true">⠿</span><i class="sw" style="background:${color[x]};margin-right:6px;vertical-align:3px"></i>${esc(x)}</b><span class="px">${price != null ? esc(pf5(price)) : (MK.loading ? '…' : 'not found')}</span></div>
       <div class="sub"><span class="theme" title="${esc(th ? th[1] : 'No theme noted yet')}">${esc(th ? th[0] : 'Theme not set')}</span><span>${d24 != null ? `24h <span class="${d24 >= 0 ? 'up' : 'dn'}">${esc(pct(d24))}</span>` : ''}${t && t.src ? ` · <span title="${esc(srcTitle(x))}">${esc(t.src)}</span>` : ''}</span></div>
-      ${lastC ? `<div class="ohlc">O ${esc(pf5(lastC.o))} · H ${esc(pf5(lastC.h))} · L ${esc(pf5(lastC.l))} · C <span class="${lastC.c >= lastC.o ? 'up' : 'dn'}">${esc(pf5(lastC.c))}</span></div>` : ''}
+      ${lastC ? `<div class="ohlc"><span>O ${esc(pf5(lastC.o))}</span><span>H ${esc(pf5(lastC.h))}</span><span>L ${esc(pf5(lastC.l))}</span><span>C <span class="${lastC.c >= lastC.o ? 'up' : 'dn'}">${esc(pf5(lastC.c))}</span></span></div>` : ''}
       <div class="cbox" data-cs="${esc(x)}"></div>
       <div class="sub"><span>${ch != null ? `<span class="${ch >= 0 ? 'up' : 'dn'}">${esc(pct(ch))}</span> ${esc(rngLabel())}` : ''}${rho != null ? ' · moves with BTC ' + esc(rho.toFixed(2)) : ''}</span><span>${esc(MK.src[x] || '')}</span></div>
       <div class="mact"><button class="chip" data-eye="${esc(x)}" aria-pressed="${!MK.hidden.has(x)}">${MK.hidden.has(x) ? 'Show on chart' : 'On chart'}</button><button class="chip" data-big="${esc(x)}">Enlarge</button><button class="chip" data-rm="${esc(x)}" aria-label="Remove ${esc(x)}">Remove</button><span class="mv"><button class="chip" data-mv="${esc(x)}" data-to="0" aria-label="Move ${esc(x)} to the front" ${pos === 0 ? 'disabled' : ''}>⇤</button><button class="chip" data-mv="${esc(x)}" data-to="${pos - 1}" aria-label="Move ${esc(x)} back one" ${pos === 0 ? 'disabled' : ''}>←</button><button class="chip" data-mv="${esc(x)}" data-to="${pos + 1}" aria-label="Move ${esc(x)} forward one" ${pos === MK.list.length - 1 ? 'disabled' : ''}>→</button></span></div></div>`;
@@ -2146,5 +2181,6 @@ $('lstat').textContent = 'Snapshot ' + dsh(Engine.dnum(DATA.meta.updated));
 })();
 }
 </script>
+<script>(function(){var b=document.getElementById('thm');function s(){b.textContent=document.documentElement.dataset.theme==='dark'?'☀':'☾'}s();b.onclick=function(){var n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('cm-theme',n)}catch(e){}s()}})();</script>
 </body>
 </html>
