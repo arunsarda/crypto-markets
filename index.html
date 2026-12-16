@@ -397,7 +397,8 @@ nav.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 ca
   .mstick .seg button{min-height:30px;font-size:12.5px;padding:0 9px}
   .mstick .mlab{font-size:11px}
   .mgrid,.mgrid.sz-s,.mgrid.sz-l{--ch:300px}
-  .mc{background:var(--panel);border-radius:14px;padding:12px 12px 10px}
+  .mc{background:var(--panel);border-radius:14px;padding:12px 8px 10px 12px}
+  .mc .cbox{margin-left:-4px}
   .mc .top b{font-size:18px}
   .mc .px{font-size:22px}
   .ohlc{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;margin:8px 0 2px}
@@ -1712,15 +1713,17 @@ function drawCandles(box, d, iv, hoverKey, zoom) {
   const spanT = d[d.length - 1].t - d[0].t;
   const lo = Math.min(...d.map(c => c.l)), hi = Math.max(...d.map(c => c.h)), vmax = Math.max(...d.map(c => c.v)) || 1, last = d[d.length - 1], first = d[0];
   const k0 = Math.max(4, stepDec(niceStep((hi - lo) || hi * 0.01 || 1, 5))), lastTxt = pf5(last.c);
-  const m = { l: 2, t: 6, b: 20, r: Math.max(46, Math.max(axf(hi, k0).length, lastTxt.length) * 6.6 + 14) };
+  // phones (narrow cards): price scale without trailing zeros and a tag without "$", so the candles get more width (Arun, 16 Dec 2026)
+  const NAR = W < 480, tagTxt = NAR ? lastTxt.replace('$', '') : lastTxt, axt = v => { const t = axf(v, dec); return NAR && t.includes('.') ? t.replace(/0+$/, '').replace(/\.$/, '') : t; };
+  const m = { l: 2, t: 6, b: 20, r: NAR ? Math.max(34, tagTxt.length * 6.1 + 9) : Math.max(46, Math.max(axf(hi, k0).length, lastTxt.length) * 6.6 + 14) };
   const pw = W - m.l - m.r, ah = H - m.t - m.b, vh = Math.round(ah * 0.16), ph = ah - vh - 6, padPx = 16;
   const span = (hi - lo) || hi * 0.01 || 1, vTop = hi + span * padPx / (ph - 2 * padPx), vBot = lo - span * padPx / (ph - 2 * padPx);
   const y = v => m.t + ph * (vTop - v) / (vTop - vBot), bw = pw / d.length, cx = i => m.l + i * bw + bw / 2;
-  const step = niceStep(vTop - vBot, Math.max(3, Math.min(8, Math.round(ph / 46)))), dec = Math.max(4, stepDec(step)); // Markets: at least 4 decimal places on the price axis
+  const step = niceStep(vTop - vBot, Math.max(3, Math.min(8, Math.round(ph / 46)))); var dec = Math.max(4, stepDec(step)); // Markets: at least 4 decimal places on the price axis
   let s2 = '';
   // price grid + labels
   for (let v = Math.ceil(vBot / step) * step; v <= vTop + 1e-12; v += step) { const yy = y(v); if (yy < m.t + 4 || yy > m.t + ph - 2) continue;
-    s2 += `<line x1="${m.l}" x2="${m.l + pw}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text class="ax" x="${m.l + pw + 6}" y="${(yy + 4).toFixed(1)}">${esc(axf(v, dec))}</text>`; }
+    s2 += `<line x1="${m.l}" x2="${m.l + pw}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text class="ax" x="${m.l + pw + (NAR ? 4 : 6)}" y="${(yy + 4).toFixed(1)}">${esc(axt(v))}</text>`; }
   // time grid + labels
   const nx = Math.max(2, Math.floor(pw / (spanT >= 300 * 86400 ? 80 : iv >= 86400 ? 70 : 92))); let prevT = null, right = -1e9; const xs = [];
   for (let k = 0; k <= nx; k++) { const i = Math.round((d.length - 1) * k / nx), xx = cx(i), lab = xlab(d[i].t, iv, prevT, spanT), w = lab.length * 6.3, anc = k === 0 ? 'start' : k === nx ? 'end' : 'middle', l0 = anc === 'start' ? xx : anc === 'end' ? xx - w : xx - w / 2;
@@ -1740,10 +1743,10 @@ function drawCandles(box, d, iv, hoverKey, zoom) {
   s2 += mark(iH, d[iH].h, true) + mark(iL, d[iL].l, false);
   // last price line + tag on the axis
   const yl = y(last.c), lc = last.c >= first.o ? 'var(--gain)' : 'var(--loss)';
-  s2 += `<line x1="${m.l}" x2="${m.l + pw}" y1="${yl.toFixed(1)}" y2="${yl.toFixed(1)}" stroke="${lc}" stroke-dasharray="3 3" stroke-opacity=".9"/><rect x="${m.l + pw + 1}" y="${(yl - 9).toFixed(1)}" width="${m.r - 3}" height="18" rx="3" fill="${lc}"/><text class="tag" x="${m.l + pw + 5}" y="${(yl + 4).toFixed(1)}">${esc(lastTxt)}</text>`;
+  s2 += `<line x1="${m.l}" x2="${m.l + pw}" y1="${yl.toFixed(1)}" y2="${yl.toFixed(1)}" stroke="${lc}" stroke-dasharray="3 3" stroke-opacity=".9"/><rect x="${m.l + pw + 1}" y="${(yl - 9).toFixed(1)}" width="${m.r - 3}" height="18" rx="3" fill="${lc}"/><text class="tag" x="${m.l + pw + (NAR ? 3 : 5)}" y="${(yl + 4).toFixed(1)}">${esc(tagTxt)}</text>`;
   // crosshair (hidden until hover)
   s2 += `<rect class="zsel" y="${m.t}" height="${ah}" fill="var(--ink)" opacity=".08" style="display:none"/>`;
-  s2 += `<g class="xh" style="display:none"><line class="xv" y1="${m.t}" y2="${m.t + ah}" stroke="var(--ink)" stroke-opacity=".45" stroke-dasharray="2 2"/><line class="xhz" x1="${m.l}" x2="${m.l + pw}" stroke="var(--ink)" stroke-opacity=".45" stroke-dasharray="2 2"/><rect class="xr" x="${m.l + pw + 1}" width="${m.r - 3}" height="18" rx="3" fill="var(--ink)"/><text class="tag xt" style="fill:var(--bg)" x="${m.l + pw + 5}"></text></g>`;
+  s2 += `<g class="xh" style="display:none"><line class="xv" y1="${m.t}" y2="${m.t + ah}" stroke="var(--ink)" stroke-opacity=".45" stroke-dasharray="2 2"/><line class="xhz" x1="${m.l}" x2="${m.l + pw}" stroke="var(--ink)" stroke-opacity=".45" stroke-dasharray="2 2"/><rect class="xr" x="${m.l + pw + 1}" width="${m.r - 3}" height="18" rx="3" fill="var(--ink)"/><text class="tag xt" style="fill:var(--bg)" x="${m.l + pw + (NAR ? 3 : 5)}" data-nar="${NAR ? 1 : ''}"></text></g>`;
   box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Candles, high ${esc(pf5(hi))}, low ${esc(pf5(lo))}, last ${esc(lastTxt)}">${s2}</svg><div class="tip"></div>`;
   const svg = box.firstChild, tip = box.lastChild, g = svg.querySelector('.xh');
   box.onpointerenter = () => { hoverKey.hover = true; };
@@ -1760,7 +1763,7 @@ function drawCandles(box, d, iv, hoverKey, zoom) {
     const i = Math.max(0, Math.min(d.length - 1, Math.floor((px - m.l) / bw))), c = d[i], x = cx(i), yy = Math.max(m.t, Math.min(m.t + ph, py)), v = vTop - (yy - m.t) / ph * (vTop - vBot);
     g.style.display = ''; const xv = g.querySelector('.xv'); xv.setAttribute('x1', x); xv.setAttribute('x2', x);
     const hz = g.querySelector('.xhz'); hz.setAttribute('y1', yy); hz.setAttribute('y2', yy); g.querySelector('.xr').setAttribute('y', yy - 9);
-    const xt = g.querySelector('.xt'); xt.setAttribute('y', yy + 4); xt.textContent = pf5(v);
+    const xt = g.querySelector('.xt'); xt.setAttribute('y', yy + 4); xt.textContent = xt.dataset.nar ? pf5(v).replace('$', '') : pf5(v);
     const ch = c.c / c.o - 1, fromNow = last.c / c.c - 1;
     tipAt(tip, box, x, py, `<b>${esc(tlabAt(c.t, iv, spanT > 300 * 86400))}${iv > 86400 ? ' – ' + esc(tlabAt(c.t + iv - 86400, 86400, spanT > 300 * 86400)) : ''}</b><br>Open ${esc(pf5(c.o))} · High ${esc(pf5(c.h))}<br>Low ${esc(pf5(c.l))} · Close ${esc(pf5(c.c))}<br>Candle <span class="${ch >= 0 ? 'up' : 'dn'}">${esc(pct(ch))}</span> · since then <span class="${fromNow >= 0 ? 'up' : 'dn'}">${esc(pct(fromNow))}</span>`);
     if (x > m.l + pw / 2) tip.style.left = Math.max(0, x - tip.offsetWidth - 12) + 'px'; };
