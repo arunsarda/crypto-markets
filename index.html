@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-theme-key="cm-theme" data-theme-default="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,7 @@
 <title>Crypto Markets</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>(function(){var r=document.documentElement,h=document.querySelector('html[data-theme-key]')||r,k=h.getAttribute('data-theme-key')||'cpd-theme',d=h.getAttribute('data-theme-default'),t;try{t=localStorage.getItem(k)}catch(e){}if(t==='dark'||t==='light')r.setAttribute('data-theme',t);else if(d)r.setAttribute('data-theme',d)})();</script>
 <style>
 /* VOICE work: a personal investing app, calm and exact, one answer per panel
    IDEA a broker's portfolio app: tabs that read top to bottom like a statement
@@ -16,8 +17,8 @@
    TYPE Inter Tight for figures and headings + Inter for text
    LAYOUT sticky bar with tabs; content 1120px; panels stack in reading order; one column on phones */
 :root{color-scheme:light;--bg:#ffffff;--panel:#f6f6f4;--ink:#111111;--mute:#6e6e73;--line:#e6e6e3;--gain:#0f8a4a;--loss:#d92d20;--fill:#111111;--soft:#ecebe8;--barbg:rgba(255,255,255,.92);--gainT:rgba(15,138,74,.15);--lossT:rgba(217,45,32,.15);--gainG:rgba(15,138,74,.6)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f0f10;--panel:#18181b;--ink:#f4f4f5;--mute:#a1a1aa;--line:#2a2a2e;--gain:#34d17a;--loss:#ff6a5f;--fill:#e9e9ea;--soft:#232327;--barbg:rgba(15,15,16,.92);--gainT:rgba(52,209,122,.15);--lossT:rgba(255,106,95,.15);--gainG:rgba(52,209,122,.6)}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f0f10;--panel:#18181b;--ink:#f4f4f5;--mute:#a1a1aa;--line:#2a2a2e;--gain:#34d17a;--loss:#ff6a5f;--fill:#e9e9ea;--soft:#232327;--barbg:rgba(15,15,16,.92);--gainT:rgba(52,209,122,.15);--lossT:rgba(255,106,95,.15);--gainG:rgba(52,209,122,.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1220;--panel:#111a2b;--ink:#e8eef8;--mute:#8b9ab3;--line:#22304a;--gain:#2fd18b;--loss:#ff5d6c;--fill:#e8eef8;--soft:#1a2538;--barbg:rgba(11,18,32,.94);--gainT:rgba(47,209,139,.15);--lossT:rgba(255,93,108,.15);--gainG:rgba(47,209,139,.6)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1220;--panel:#111a2b;--ink:#e8eef8;--mute:#8b9ab3;--line:#22304a;--gain:#2fd18b;--loss:#ff5d6c;--fill:#e8eef8;--soft:#1a2538;--barbg:rgba(11,18,32,.94);--gainT:rgba(47,209,139,.15);--lossT:rgba(255,93,108,.15);--gainG:rgba(47,209,139,.6)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -58,6 +59,7 @@ nav a[href="#activity"]{--tc:#475569;--tt:#334155;--tb:rgba(71,85,105,.10)}
 .seg button{font:500 13px Inter,sans-serif;color:var(--mute);background:transparent;border:0;border-radius:8px;min-height:32px;padding:0 11px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .btn{font:600 13px Inter,sans-serif;min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.thm{font:15px/1 Inter,sans-serif;min-height:32px;min-width:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 button:focus-visible,nav a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
@@ -376,10 +378,7 @@ nav.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 ca
 </style>
 <script>if(location.hash!=="#markets")history.replaceState(null,"","#markets");addEventListener("hashchange",()=>{if(location.hash!=="#markets")location.replace("#markets")});</script>
 
-<script>(function(){var t;try{t=localStorage.getItem('cm-theme')}catch(e){}document.documentElement.dataset.theme=t==='light'?'light':'dark'})();</script>
 <style>
-:root[data-theme=dark]{--bg:#0b1220;--panel:#111a2b;--ink:#e8eef8;--mute:#8b9ab3;--line:#22304a;--soft:#1a2538;--fill:#e8eef8;--barbg:rgba(11,18,32,.94);--gain:#2fd18b;--loss:#ff5d6c;--gainT:rgba(47,209,139,.15);--lossT:rgba(255,93,108,.15);--gainG:rgba(47,209,139,.6)}
-#thm{min-height:32px;min-width:36px;padding:0 10px;font-size:15px}
 .mc{border:1px solid var(--line)}
 @media(max-width:700px){
   .wrap{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
@@ -416,7 +415,7 @@ nav.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 ca
   <span class="brand">Crypto Markets</span>
   <nav id="nav" aria-label="Sections"><a href="#overview">Overview</a><a href="#markets">Markets</a><a href="#performance">Performance</a><a href="#tokens">Tokens</a><a href="#trades">Trades</a><a href="#giving">Giving</a><a href="#activity">Activity</a></nav>
   <div class="tools"><span class="live"><i class="dot" id="ldot"></i><span id="lstat">Snapshot</span></span>
-  <button class="chip" id="thm" type="button" aria-label="Switch between dark and light">☀</button><div class="seg" role="group" aria-label="Currency"><button id="cS" aria-pressed="true">S$</button><button id="cU" aria-pressed="false">US$</button></div></div>
+  <button class="thm" id="thm" type="button" aria-label="Switch between dark and light" title="Dark or light">☾</button><div class="seg" role="group" aria-label="Currency"><button id="cS" aria-pressed="true">S$</button><button id="cU" aria-pressed="false">US$</button></div></div>
 </div></div>
 
 <main class="wrap">
@@ -521,7 +520,7 @@ nav.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 ca
   </div>
   <div class="panel">
     <div class="ph"><div><h2>Running profit since the start point</h2><p class="q">Solid: net profit added up trade by trade. Dashed: the high-water mark. 5% is owed only on the part of a rise that goes above the dashed line.</p></div></div>
-    <div class="fig s" id="gvfig"><svg id="gvsvg"></svg><div class="tip" id="gvtip"></div></div>
+    <div class="fig s" id="givfig"><svg id="givsvg"></svg><div class="tip" id="givtip"></div></div>
   </div>
   <div class="panel">
     <div class="ph"><div><h2 id="gvtH">Trade by trade</h2><p class="q">Oldest at the top. Payments you have made sit between the trades, in the order they happened.</p></div></div>
@@ -1250,7 +1249,7 @@ function givingTab() {
   $('gvfacts').innerHTML = F.map(f => `<div class="fact"><span>${esc(f[0])}</span><b class="${f[2]}">${esc(f[1])}</b><small>${esc(f[3])}</small></div>`).join('');
   // chart: point 0 is the start, then one point per trade
   const idx = [0].concat(rows.map((r, i) => i + 1)), cvals = [0].concat(rows.map(r => cv(r.cum, r.day))), hv = [0].concat(rows.map(r => cv(r.hwm, r.day)));
-  line('gvfig', 'gvsvg', 'gvtip', idx, cvals, { zero: true, signed: true, line2: hv, fmt: v => money(v, { k: true, sign: true }),
+  line('givfig', 'givsvg', 'givtip', idx, cvals, { zero: true, signed: true, line2: hv, fmt: v => money(v, { k: true, sign: true }),
     xlab: i => i === 0 ? 'Start' : '#' + i + ' ' + dsh(rows[i - 1].day),
     tip: i => i === 0 ? `<b>Start</b><br>${esc(dlab(Engine.dnum(G.start ? G.start.date : todayStr())))}, all settled` : (r => `<b>#${i} ${esc(r.name)}</b><br>${esc(dlab(r.day))}${r.t1 ? ' · ' + esc(r.t1) : ''}<br>Net ${esc(money(cv(r.net, r.day), { sign: true }))}<br>Running ${esc(money(cv(r.cum, r.day), { sign: true }))}<br>Mark ${esc(money(cv(r.hwm, r.day), { sign: true }))}${r.due > 0 ? '<br>To give ' + esc(money(cv(r.due, r.day))) : ''}`)(rows[i - 1]) });
   // table: start, then trades and payments in order
@@ -2036,6 +2035,12 @@ window.addEventListener('hashchange', () => { drawer(false); closeMk(); show(); 
 function seg(id, attr, val) { $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val)))); }
 function setCcy(c) { st.ccy = c; $('cS').setAttribute('aria-pressed', String(c === 'SGD')); $('cU').setAttribute('aria-pressed', String(c === 'USD')); try { localStorage.setItem('cpd-ccy', c); } catch (e) { } renderTab(); }
 $('cS').onclick = () => setCcy('SGD'); $('cU').onclick = () => setCcy('USD');
+// dark / light switch, remembered per browser (16 Dec 2026)
+const THK = (document.querySelector('html[data-theme-key]') || document.documentElement).getAttribute('data-theme-key') || 'cpd-theme';
+const isDark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+const thmIcon = () => { $('thm').textContent = isDark() ? '☀' : '☾'; $('thm').title = isDark() ? 'Switch to light' : 'Switch to dark'; };
+thmIcon(); $('thm').onclick = () => { const n = isDark() ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); try { localStorage.setItem(THK, n); } catch (e) { } thmIcon(); renderTab(); };
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', thmIcon); } catch (e) { }
 $('rng').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; st.range = +b.dataset.r; seg('rng', 'r', b.dataset.r); overview(); };
 $('gran').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; st.gran = b.dataset.g; seg('gran', 'g', b.dataset.g); performance(); };
 $('tf').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; st.filt = b.dataset.f; seg('tf', 'f', b.dataset.f); trades(); };
@@ -2184,6 +2189,5 @@ $('lstat').textContent = 'Snapshot ' + dsh(Engine.dnum(DATA.meta.updated));
 })();
 }
 </script>
-<script>(function(){var b=document.getElementById('thm');function s(){b.textContent=document.documentElement.dataset.theme==='dark'?'☀':'☾'}s();b.onclick=function(){var n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('cm-theme',n)}catch(e){}s()}})();</script>
 </body>
 </html>
