@@ -364,6 +364,8 @@ nav.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 ca
 }
 @media (prefers-reduced-motion:reduce){#drawer,.drw{transition:none}nav{scroll-behavior:auto}}
 .bar nav,.tools .seg{display:none!important}@media(max-width:380px){.brand{display:inline!important}}
+@media(max-width:700px),(max-height:500px) and (orientation:landscape){.mgrid.hscroll{display:grid!important;overflow:visible!important;scroll-snap-type:none!important;margin:0!important;padding:0!important;gap:12px!important}.mgrid.hscroll>.mc{flex:none!important;scroll-snap-align:none!important}.hscroll~.swipe,.hscroll~.dots{display:none!important}}
+@media(max-width:700px){.mgrid.hscroll{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 <script>if(location.hash!=="#markets")history.replaceState(null,"","#markets");addEventListener("hashchange",()=>{if(location.hash!=="#markets")location.replace("#markets")});</script>
 </head>
